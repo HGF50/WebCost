@@ -1,0 +1,84 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { categories, projects, type CategoryId } from "@/lib/data";
+import { ProjectCard } from "./ProjectCard";
+
+/**
+ * Galerie filtrable des projets de démonstration (concepts fictifs).
+ */
+export function ProjectGallery() {
+  const [active, setActive] = useState<CategoryId | "all">("all");
+  const reduced = useReducedMotion();
+
+  const visible = useMemo(
+    () => (active === "all" ? projects : projects.filter((p) => p.category === active)),
+    [active],
+  );
+
+  return (
+    <div>
+      <div
+        role="toolbar"
+        aria-label="Filtrer les projets par catégorie"
+        className="flex flex-wrap gap-2 border-y border-ink/10 py-4"
+      >
+        {categories.map((category) => {
+          const isActive = active === category.id;
+          return (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => setActive(category.id)}
+              aria-pressed={isActive}
+              className={`rounded-full px-4 py-2 text-sm transition-all duration-300 ${
+                isActive
+                  ? "bg-ink text-white"
+                  : "border border-ink/15 text-ink/60 hover:border-ink hover:text-ink"
+              }`}
+            >
+              {category.label}
+              <span className="ml-2 text-xs">
+                {category.id === "all"
+                  ? projects.length
+                  : projects.filter((p) => p.category === category.id).length}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p aria-live="polite" className="sr-only">
+        {visible.length} projet{visible.length > 1 ? "s" : ""} affiché
+        {visible.length > 1 ? "s" : ""}.
+      </p>
+
+      <motion.div
+        layout={!reduced}
+        className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        <AnimatePresence mode="popLayout">
+          {visible.map((project, index) => (
+            <motion.div
+              key={project.slug}
+              layout={!reduced}
+              initial={reduced ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ProjectCard project={project} index={index} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+
+      {visible.length === 0 && (
+        <p className="mt-12 text-ink/60">
+          Aucun projet dans cette catégorie pour le moment.
+        </p>
+      )}
+    </div>
+  );
+}

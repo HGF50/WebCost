@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker « assets only » : aucune logique serveur, le site est un export
+  // statique Next.js (dossier out/) servi par le CDN Cloudflare.
+  "name": "webcost",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // Sert out/404.html (page 404 stylistée) avec le statut HTTP 404.
+    "not_found_handling": "404-page",
+    // /services -> out/services.html, /services/ -> out/services/index.html
+    "html_handling": "auto-trailing-slash"
+  }
+}

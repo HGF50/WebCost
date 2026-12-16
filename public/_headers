@@ -1,0 +1,11 @@
+# Headers appliqués par Cloudflare à chaque réponse statique (y compris HTML).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Fichiers Next immuables (noms hachés) : cache long sur tous les navigateurs.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

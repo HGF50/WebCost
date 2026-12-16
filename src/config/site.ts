@@ -21,8 +21,11 @@ export const siteConfig = {
   whatsappMessage:
     "Bonjour WebCost, je souhaite démarrer un projet et j'aimerais en discuter.",
 
-  /** Domaine utilisé pour les métadonnées (à ajuster au déploiement). */
-  url: "https://www.webcost.studio",
+  /**
+   * Domaine utilisé pour les métadonnées (canonical, sitemap, Open Graph).
+   * À remplacer par le domaine personnalisé dès qu'il est connecté.
+   */
+  url: "https://webcost.haccandypaulo.workers.dev",
 } as const;
 
 export const whatsappHref = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(

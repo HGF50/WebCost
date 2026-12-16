@@ -132,16 +132,29 @@ async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: 
 
   // Webhook générique (Slack/Discord/ntfy/Make/Zapier/etc.)
   if (env.ADMIN_WEBHOOK_URL) {
-    const res = await fetch(env.ADMIN_WEBHOOK_URL, {
+    const url = env.ADMIN_WEBHOOK_URL;
+    const isNtfy = url.includes("ntfy.sh") || url.includes("ntfy.");
+    const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        text: summary,
-        content: summary, // Discord
-        title: `Nouveau brief WebCost (#${id})`,
-        message: summary, // ntfy-style
-        brief: { id, createdAt, ...data },
-      }),
+      headers: {
+        "content-type": isNtfy ? "text/plain; charset=utf-8" : "application/json",
+        ...(isNtfy
+          ? {
+              Title: `Nouveau brief — ${data.name}`,
+              Priority: "high",
+              Tags: "briefcase,webcost",
+            }
+          : {}),
+      },
+      body: isNtfy
+        ? summary
+        : JSON.stringify({
+            text: summary,
+            content: summary, // Discord
+            title: `Nouveau brief WebCost — ${data.name}`,
+            message: summary,
+            brief: { id, createdAt, ...data },
+          }),
     });
     if (!res.ok) {
       console.error("Webhook notification failed", res.status);

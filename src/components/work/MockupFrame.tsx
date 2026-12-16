@@ -43,17 +43,17 @@ export function MockupFrame({ url, children, className = "", bare = false }: Moc
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-ink/10 bg-paper shadow-[0_30px_60px_-40px_rgba(11,13,18,0.45)] ${className}`}
+      className={`relative overflow-hidden border border-line bg-[#ececea] shadow-[0_30px_70px_-45px_rgba(17,17,17,0.45)] ${className}`}
     >
       {!bare && (
-        <div className="flex h-9 items-center gap-3 border-b border-ink/10 bg-mist px-4">
+        <div className="flex h-10 items-center gap-3 border-b border-line bg-[#f2f2ef] px-4">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
           </span>
           <span
-            className="flex-1 truncate rounded-full bg-paper px-3 py-1 text-center text-[11px] text-ink/60"
+            className="flex-1 truncate border border-line bg-paper px-3 py-1 text-center text-[11px] text-muted"
             aria-hidden="true"
           >
             {url}

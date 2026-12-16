@@ -9,23 +9,22 @@ type ButtonLinkProps = {
   children: ReactNode;
   variant?: Variant;
   className?: string;
-  /** Ouvre le lien dans un nouvel onglet. */
   external?: boolean;
-  /** Icône à afficher à droite (par défaut : flèche). */
   icon?: ReactNode;
 };
 
 const base =
-  "group inline-flex items-center justify-center gap-3 rounded-full px-7 py-3.5 text-sm font-medium transition-all duration-300 ease-out will-change-transform";
+  "group inline-flex items-center gap-3 px-7 py-3.5 text-[13px] font-medium tracking-[0.01em] transition-all duration-300 ease-out";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-electric text-white hover:bg-ink hover:-translate-y-0.5 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.7)]",
+    "bg-ink text-paper border border-ink hover:bg-electric hover:border-electric",
   outline:
-    "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white hover:-translate-y-0.5",
+    "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-paper",
   ghost:
-    "border border-white/25 text-white hover:border-white hover:bg-white hover:text-ink hover:-translate-y-0.5",
-  light: "bg-white text-ink hover:bg-electric hover:text-white hover:-translate-y-0.5",
+    "border border-white/25 text-white hover:border-white hover:bg-white hover:text-ink",
+  light:
+    "bg-paper text-ink border border-paper hover:bg-electric hover:border-electric hover:text-white",
 };
 
 export function ButtonLink({

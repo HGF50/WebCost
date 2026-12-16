@@ -8,47 +8,48 @@ type CtaBandProps = {
   text?: string;
 };
 
-/** Bande d'appel à l'action en fin de page. */
 export function CtaBand({
   title = (
     <>
-      Un projet en tête ?{" "}
-      <span className="font-accent italic">Parlons-en.</span>
+      Un projet en tête ?
+      <br />
+      <span className="text-electric">Parlons-en.</span>
     </>
   ),
-  text = "Décrivez-nous votre besoin en quelques lignes : nous revenons vers vous avec une première lecture et les prochaines étapes.",
+  text = "Décrivez-nous votre besoin en quelques lignes : nous revenons vers vous avec une première lecture claire et les prochaines étapes.",
 }: CtaBandProps) {
   return (
-    <section className="bg-electric py-20 text-white md:py-28">
+    <section className="bg-paper py-20 md:py-28">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <Reveal>
-          <div className="grid gap-10 md:grid-cols-12 md:items-end">
-            <h2 className="display-tight text-4xl font-medium text-balance md:col-span-7 md:text-6xl">
-              {title}
-            </h2>
-            <div className="md:col-span-5">
-              <p className="max-w-md text-base leading-relaxed text-white/95">{text}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <ButtonLink href="/contact" variant="light">
-                  Démarrer un projet
-                </ButtonLink>
-                <ButtonLink href={whatsappHref} variant="ghost" external>
-                  Écrire sur WhatsApp
-                </ButtonLink>
+          <div className="border-t border-line pt-10 md:pt-14">
+            <div className="grid gap-10 md:grid-cols-12 md:items-end">
+              <h2 className="display-tight text-[2.4rem] font-medium text-balance md:col-span-7 md:text-[4.2rem]">
+                {title}
+              </h2>
+              <div className="md:col-span-5">
+                <p className="max-w-md text-[15px] leading-[1.8] text-muted">{text}</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <ButtonLink href="/contact" variant="primary">
+                    Démarrer un projet
+                  </ButtonLink>
+                  <ButtonLink href={whatsappHref} variant="outline" external>
+                    Écrire sur WhatsApp
+                  </ButtonLink>
+                </div>
               </div>
             </div>
+            <p className="mt-12 border-t border-line pt-6 text-sm text-muted">
+              Ou écrivez-nous directement à{" "}
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-electric"
+              >
+                {siteConfig.email}
+              </a>
+            </p>
           </div>
         </Reveal>
-
-        <p className="mt-14 border-t border-white/25 pt-6 text-sm text-white">
-          Ou écrivez-nous directement à{" "}
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className="underline underline-offset-4 hover:text-white"
-          >
-            {siteConfig.email}
-          </a>
-        </p>
       </div>
     </section>
   );

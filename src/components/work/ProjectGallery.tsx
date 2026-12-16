@@ -5,9 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { categories, projects, type CategoryId } from "@/lib/data";
 import { ProjectCard } from "./ProjectCard";
 
-/**
- * Galerie filtrable des projets de démonstration (concepts fictifs).
- */
 export function ProjectGallery() {
   const [active, setActive] = useState<CategoryId | "all">("all");
   const reduced = useReducedMotion();
@@ -22,27 +19,29 @@ export function ProjectGallery() {
       <div
         role="toolbar"
         aria-label="Filtrer les projets par catégorie"
-        className="flex flex-wrap gap-2 border-y border-ink/10 py-4"
+        className="flex flex-wrap gap-x-2 gap-y-3 border-y border-line py-5"
       >
         {categories.map((category) => {
           const isActive = active === category.id;
+          const count =
+            category.id === "all"
+              ? projects.length
+              : projects.filter((p) => p.category === category.id).length;
           return (
             <button
               key={category.id}
               type="button"
               onClick={() => setActive(category.id)}
               aria-pressed={isActive}
-              className={`rounded-full px-4 py-2 text-sm transition-all duration-300 ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-[12px] font-medium tracking-[0.01em] transition-all duration-300 ${
                 isActive
-                  ? "bg-ink text-white"
-                  : "border border-ink/15 text-ink/60 hover:border-ink hover:text-ink"
+                  ? "bg-ink text-paper"
+                  : "border border-line text-muted hover:border-ink hover:text-ink"
               }`}
             >
               {category.label}
-              <span className="ml-2 text-xs">
-                {category.id === "all"
-                  ? projects.length
-                  : projects.filter((p) => p.category === category.id).length}
+              <span className={isActive ? "text-white/55" : "text-muted/70"}>
+                {count}
               </span>
             </button>
           );
@@ -56,7 +55,7 @@ export function ProjectGallery() {
 
       <motion.div
         layout={!reduced}
-        className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+        className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3"
       >
         <AnimatePresence mode="popLayout">
           {visible.map((project, index) => (
@@ -75,7 +74,7 @@ export function ProjectGallery() {
       </motion.div>
 
       {visible.length === 0 && (
-        <p className="mt-12 text-ink/60">
+        <p className="mt-12 text-muted">
           Aucun projet dans cette catégorie pour le moment.
         </p>
       )}

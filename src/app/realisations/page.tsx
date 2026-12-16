@@ -18,7 +18,7 @@ export default function RealisationsPage() {
         title={
           <>
             Des projets qui montrent ce que nous savons{" "}
-            <span className="font-accent italic text-electric-soft">faire</span>.
+            <span className="text-electric">faire.</span>
           </>
         }
         lead="Filtrez la galerie par catégorie. Chaque projet est un concept fictif réalisé pour la démonstration : il illustre un type de site, pas une commande client réelle."
@@ -34,7 +34,7 @@ export default function RealisationsPage() {
         title={
           <>
             Le prochain projet pourrait être{" "}
-            <span className="font-accent italic">le vôtre</span>.
+            <span className="text-electric">le vôtre.</span>
           </>
         }
       />

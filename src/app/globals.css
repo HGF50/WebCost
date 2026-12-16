@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Palette WebCost */
-  --color-ink: #0b0d12;
-  --color-ink-soft: #151922;
-  --color-paper: #ffffff;
-  --color-mist: #f3f4f6;
-  --color-mist-dark: #e5e7eb;
-  --color-electric: #2563eb;
-  --color-electric-soft: #60a5fa;
+  /* Palette WebCost — premium editorial */
+  --color-paper: #f7f7f5;
+  --color-ink: #111111;
+  --color-ink-soft: #1a1a1a;
+  --color-muted: #5f5f5f;
+  --color-line: #d9d9d4;
+  --color-line-light: #e6e6e1;
+  --color-electric: #315cf5;
+  --color-electric-dark: #2348c7;
 
-  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-instrument-serif), Georgia, serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -24,13 +24,13 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-feature-settings: "ss01", "cv01";
+    font-feature-settings: "ss01", "cv02", "cv03";
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
     background-color: var(--color-electric);
-    color: var(--color-paper);
+    color: #ffffff;
   }
 
   :focus-visible {
@@ -50,23 +50,31 @@
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
 @utility label {
   font-size: 0.6875rem;
-  line-height: 1;
-  letter-spacing: 0.18em;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  font-weight: 600;
+}
+
+@utility meta {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
   font-weight: 500;
 }
 
-@utility hairline {
-  border-color: color-mix(in srgb, currentColor 16%, transparent);
+@utility display-tight {
+  line-height: 0.9;
+  letter-spacing: -0.045em;
 }
 
-@utility display-tight {
-  line-height: 0.92;
-  letter-spacing: -0.035em;
+@utility rule-top {
+  border-top: 1px solid var(--color-line);
 }

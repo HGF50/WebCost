@@ -2,20 +2,24 @@
  * Configuration globale du site WebCost.
  * C'est le seul endroit à modifier pour changer l'e-mail, le numéro WhatsApp
  * ou le nom de domaine affiché.
+ *
+ * À RENSEIGNER avant mise en production :
+ * - email / whatsappNumber / whatsappDisplay : vos vraies coordonnées.
+ * - url : votre domaine final (impacte sitemap, canonical, Open Graph).
  */
 export const siteConfig = {
   name: "WebCost",
   role: "Digital Studio",
-  slogan: "Nous donnons vie à vos idées sur le web.",
+  slogan: "Le digital mérite mieux que l’ordinaire.",
   description:
     "WebCost est un studio digital qui conçoit et développe des sites web, des boutiques en ligne et des applications web sur mesure.",
 
-  /** Adresse e-mail de contact (configurable). */
+  /** Adresse e-mail de contact (à renseigner). */
   email: "contact@webcost.studio",
 
-  /** Numéro WhatsApp au format international, sans "+" ni espaces (configurable). */
-  whatsappNumber: "33600000000",
-  whatsappDisplay: "+33 6 00 00 00 00",
+  /** Numéro WhatsApp au format international, sans "+" ni espaces (à renseigner). */
+  whatsappNumber: "2250170091130",
+  whatsappDisplay: "+225 01 70 09 11 30",
 
   /** Texte pré-rempli dans la conversation WhatsApp. */
   whatsappMessage:

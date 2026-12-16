@@ -3,27 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 const nav = [
-  { href: "/", label: "Accueil" },
   { href: "/realisations", label: "Réalisations" },
   { href: "/services", label: "Services" },
   { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
-  // Toutes les pages démarrent sur une section sombre : la navigation est
-  // transparente en haut de page, puis elle passe sur fond clair au défilement.
-  const overHero = !scrolled && !open;
-  const dark = overHero || open;
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -46,75 +40,79 @@ export function Header() {
     };
   }, [open]);
 
+  const solid = scrolled || open;
+
   return (
     <>
       <a
         href="#contenu"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-electric focus:px-5 focus:py-3 focus:text-sm focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-electric focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-white"
       >
         Aller au contenu
       </a>
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          dark
-            ? "bg-transparent"
-            : "border-b border-ink/10 bg-paper/85 backdrop-blur-xl"
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+          solid
+            ? "border-b border-line/70 bg-paper/92 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <Link
             href="/"
-            className={`group flex items-baseline gap-2 text-lg font-semibold tracking-tight transition-colors ${
-              dark ? "text-white" : "text-ink"
-            }`}
+            className="group relative z-10 flex items-baseline gap-2 text-ink"
+            aria-label={`${siteConfig.name}, retour à l’accueil`}
+            onClick={() => setOpen(false)}
           >
-            <span>{siteConfig.name}</span>
+            <span className="text-[1.35rem] font-semibold tracking-[-0.03em]">
+              {siteConfig.name}
+            </span>
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-electric transition-transform duration-300 group-hover:scale-150"
+              className="mb-0.5 h-[5px] w-[5px] rounded-full bg-electric transition-transform duration-300 group-hover:scale-150"
             />
-            <span
-              className={`label hidden sm:inline ${dark ? "text-white/60" : "text-ink/60"}`}
-            >
+            <span className="hidden text-[11px] font-semibold tracking-[0.18em] text-muted uppercase sm:inline">
               {siteConfig.role}
             </span>
           </Link>
 
-          <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex">
             {nav.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
-                    dark
-                      ? "text-white/70 hover:text-white"
-                      : "text-ink/60 hover:text-ink"
+                  className={`group relative py-2 text-[13px] font-medium tracking-[0.01em] transition-colors duration-200 ${
+                    active ? "text-ink" : "text-muted hover:text-ink"
                   }`}
                 >
                   {item.label}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-4 -bottom-0.5 h-px origin-left scale-x-0 bg-electric transition-transform duration-300 ${
-                      active ? "scale-x-100" : ""
+                    className={`absolute -bottom-0.5 left-0 h-px bg-electric transition-all duration-300 ${
+                      active ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
                 </Link>
               );
             })}
+          </nav>
+
+          <div className="hidden items-center lg:flex">
             <Link
               href="/contact"
-              className={`ml-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 ${
-                dark ? "bg-white text-ink hover:bg-electric hover:text-white" : "bg-electric text-white hover:bg-ink"
-              }`}
+              className="group inline-flex items-center gap-2 border border-ink bg-ink px-5 py-2.5 text-[13px] font-medium text-paper transition-colors duration-300 hover:bg-electric hover:border-electric"
             >
               Démarrer un projet
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
             </Link>
-          </nav>
+          </div>
 
           <button
             type="button"
@@ -122,9 +120,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors lg:hidden ${
-              dark ? "border-white/30 text-white" : "border-ink/20 text-ink"
-            }`}
+            className="relative z-10 inline-flex h-11 w-11 items-center justify-center border border-line text-ink transition-colors hover:border-ink lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -135,47 +131,52 @@ export function Header() {
         {open && (
           <motion.div
             id="menu-mobile"
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-5 pb-10 pt-28 sm:px-8 lg:hidden"
+            exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-40 flex flex-col bg-paper px-5 pt-24 pb-8 sm:px-8 lg:hidden"
           >
-            <nav aria-label="Navigation mobile" className="flex flex-col">
-              {nav.map((item, i) => (
-                <motion.div
-                  key={item.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.06 * i + 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-baseline justify-between border-b border-white/10 py-5 text-4xl font-medium tracking-tight text-white transition-colors hover:text-electric-soft"
-                  >
-                    {item.label}
-                    <span className="label text-white/60">0{i + 1}</span>
-                  </Link>
-                </motion.div>
-              ))}
+            <nav aria-label="Navigation mobile" className="flex flex-1 flex-col justify-center">
+              {[{ href: "/", label: "Accueil" }, ...nav, { href: "/contact", label: "Contact" }].map(
+                (item, i) => {
+                  const active = pathname === item.href;
+                  return (
+                    <motion.div
+                      key={item.href}
+                      initial={reduce ? false : { opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: reduce ? 0 : 0.04 * i, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className="group flex items-end justify-between border-b border-line py-5"
+                      >
+                        <span className="text-[2rem] font-medium tracking-[-0.03em] text-ink transition-colors group-hover:text-electric sm:text-4xl">
+                          {item.label}
+                        </span>
+                        <span className="mb-1 text-[11px] font-semibold tracking-[0.16em] text-muted">
+                          0{i + 1}
+                        </span>
+                      </Link>
+                    </motion.div>
+                  );
+                },
+              )}
             </nav>
 
-            <div className="flex flex-col gap-4">
-              <Link
-                href="/contact"
-                onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-electric px-6 py-4 text-sm font-medium text-white"
-              >
-                Démarrer un projet
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
+            <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="text-center text-sm text-white/60 underline-offset-4 hover:text-white hover:underline"
+                className="text-sm text-muted transition-colors hover:text-ink"
               >
                 {siteConfig.email}
               </a>
+              <p className="text-[11px] tracking-[0.12em] text-muted uppercase">
+                {siteConfig.name} — {siteConfig.role}
+              </p>
             </div>
           </motion.div>
         )}

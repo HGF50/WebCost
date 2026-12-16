@@ -6,6 +6,7 @@ import { siteConfig, whatsappHref } from "@/config/site";
 import { services } from "@/lib/data";
 
 type Status = "idle" | "error" | "ready";
+type Tone = "light" | "dark";
 
 const fields = [
   { id: "name", label: "Nom et prénom", type: "text", required: true, autoComplete: "name" },
@@ -15,14 +16,12 @@ const fields = [
 
 const initial = { name: "", email: "", company: "", subject: services[0].title, message: "" };
 
-/**
- * Formulaire de contact : aucune dépendance externe, il prépare un e-mail
- * dans la messagerie du visiteur (le bouton fonctionne donc sans backend).
- */
-export function ContactForm() {
+export function ContactForm({ tone = "light" }: { tone?: Tone }) {
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const dark = tone === "dark";
 
   const update = (key: keyof typeof initial, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -65,17 +64,22 @@ export function ContactForm() {
     window.location.href = href;
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-ink/15 bg-paper px-4 py-3.5 text-sm text-ink transition-colors placeholder:text-ink/60 focus:border-electric focus:outline-none focus:ring-2 focus:ring-electric/25";
+  const labelClass = dark
+    ? "text-[11px] font-semibold tracking-[0.14em] uppercase text-white/55"
+    : "text-[11px] font-semibold tracking-[0.14em] uppercase text-muted";
+  const inputClass = dark
+    ? "w-full border border-white/15 bg-transparent px-4 py-3.5 text-sm text-paper transition-colors placeholder:text-white/25 focus:border-electric focus:outline-none focus:ring-1 focus:ring-electric/40"
+    : "w-full border border-line bg-paper px-4 py-3.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-electric focus:outline-none focus:ring-1 focus:ring-electric/30";
+  const errorClass = dark ? "mt-2 text-xs text-[#8ea8ff]" : "mt-2 text-xs text-electric";
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.id} className={field.id === "company" ? "sm:col-span-2" : ""}>
-            <label htmlFor={field.id} className="label block text-ink/60">
+            <label htmlFor={field.id} className={labelClass}>
               {field.label}
-              {field.required ? <span className="text-electric"> *</span> : null}
+              {field.required ? <span className={dark ? "text-electric" : "text-electric"}> *</span> : null}
             </label>
             <input
               id={field.id}
@@ -90,7 +94,7 @@ export function ContactForm() {
               className={`mt-2.5 ${inputClass}`}
             />
             {errors[field.id] ? (
-              <p id={`${field.id}-error`} className="mt-2 text-xs text-electric">
+              <p id={`${field.id}-error`} className={errorClass}>
                 {errors[field.id]}
               </p>
             ) : null}
@@ -99,33 +103,38 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="subject" className="label block text-ink/60">
+        <label htmlFor="subject" className={labelClass}>
           Type de projet
         </label>
-        <select
-          id="subject"
-          name="subject"
-          value={values.subject}
-          onChange={(e) => update("subject", e.target.value)}
-          className={`mt-2.5 ${inputClass}`}
-        >
-          {services.map((service) => (
-            <option key={service.id} value={service.title}>
-              {service.title}
-            </option>
-          ))}
-          <option value="Autre demande">Autre demande</option>
-        </select>
+        <div className="relative mt-2.5">
+          <select
+            id="subject"
+            name="subject"
+            value={values.subject}
+            onChange={(e) => update("subject", e.target.value)}
+            className={`${inputClass} appearance-none pr-10`}
+          >
+            {services.map((service) => (
+              <option key={service.id} value={service.title} className="text-ink">
+                {service.title}
+              </option>
+            ))}
+            <option value="Autre demande" className="text-ink">Autre demande</option>
+          </select>
+          <span aria-hidden="true" className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs ${dark ? "text-white/45" : "text-muted"}`}>
+            ▼
+          </span>
+        </div>
       </div>
 
       <div>
-        <label htmlFor="message" className="label block text-ink/60">
+        <label htmlFor="message" className={labelClass}>
           Votre projet <span className="text-electric">*</span>
         </label>
         <textarea
           id="message"
           name="message"
-          rows={6}
+          rows={5}
           required
           value={values.message}
           onChange={(e) => update("message", e.target.value)}
@@ -135,21 +144,25 @@ export function ContactForm() {
           className={`mt-2.5 resize-y ${inputClass}`}
         />
         {errors.message ? (
-          <p id="message-error" className="mt-2 text-xs text-electric">
+          <p id="message-error" className={errorClass}>
             {errors.message}
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 pt-2">
         <button
           type="submit"
-          className="group inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-electric"
+          className={`group inline-flex items-center gap-3 px-7 py-3.5 text-[13px] font-medium transition-all duration-300 ${
+            dark
+              ? "bg-electric text-white hover:bg-white hover:text-ink"
+              : "bg-ink text-paper hover:bg-electric"
+          }`}
         >
           Envoyer le message
           <ArrowUpRight
             aria-hidden="true"
-            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </button>
 
@@ -157,25 +170,28 @@ export function ContactForm() {
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3.5 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:border-ink hover:bg-mist"
+          className={`inline-flex items-center gap-2 px-6 py-3.5 text-[13px] font-medium transition-colors duration-300 ${
+            dark
+              ? "border border-white/20 text-white hover:border-white hover:bg-white hover:text-ink"
+              : "border border-line text-ink hover:border-ink hover:bg-ink hover:text-paper"
+          }`}
         >
-          Ou écrire sur WhatsApp
+          Écrire sur WhatsApp
         </a>
       </div>
 
-      <p aria-live="polite" className="min-h-5 text-sm text-ink/60">
+      <p aria-live="polite" className={`min-h-5 text-sm ${dark ? "text-white/55" : "text-muted"}`}>
         {status === "error" && "Certains champs sont à corriger avant l’envoi."}
         {status === "ready" && (
-          <span className="inline-flex items-center gap-2 text-electric">
+          <span className={`inline-flex items-center gap-2 ${dark ? "text-white" : "text-electric"}`}>
             <Check aria-hidden="true" className="h-4 w-4" />
             Votre messagerie s’ouvre avec le message pré-rempli.
           </span>
         )}
       </p>
 
-      <p className="text-xs leading-relaxed text-ink/60">
-        Ce formulaire prépare un e-mail destiné à {siteConfig.email} : aucune donnée
-        n’est stockée sur ce site.
+      <p className={`text-xs leading-relaxed ${dark ? "text-white/35" : "text-muted"}`}>
+        Ce formulaire prépare un e-mail destiné à {siteConfig.email}. Aucune donnée n’est stockée sur ce site.
       </p>
     </form>
   );

@@ -127,8 +127,9 @@ function buildSummary(data: BriefPayload, id: string, createdAt: string) {
   ].join("\n");
 }
 
-async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: string) {
+async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: string): Promise<boolean> {
   const summary = buildSummary(data, id, createdAt);
+  let ok = false;
 
   // Webhook générique (Slack/Discord/ntfy/Make/Zapier/etc.)
   if (env.ADMIN_WEBHOOK_URL) {
@@ -140,7 +141,7 @@ async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: 
         "content-type": isNtfy ? "text/plain; charset=utf-8" : "application/json",
         ...(isNtfy
           ? {
-              Title: `Nouveau brief — ${data.name}`,
+              Title: `Nouveau brief — ${data.name}`.slice(0, 120),
               Priority: "high",
               Tags: "briefcase,webcost",
             }
@@ -156,9 +157,8 @@ async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: 
             brief: { id, createdAt, ...data },
           }),
     });
-    if (!res.ok) {
-      console.error("Webhook notification failed", res.status);
-    }
+    if (res.ok) ok = true;
+    else console.error("Webhook notification failed", res.status);
   }
 
   // Email admin optionnel via Resend
@@ -176,10 +176,11 @@ async function notifyAdmin(env: Env, data: BriefPayload, id: string, createdAt: 
         text: summary,
       }),
     });
-    if (!res.ok) {
-      console.error("Resend notification failed", res.status);
-    }
+    if (res.ok) ok = true;
+    else console.error("Resend notification failed", res.status);
   }
+
+  return ok;
 }
 
 async function handleBrief(request: Request, env: Env): Promise<Response> {
@@ -250,8 +251,7 @@ async function handleBrief(request: Request, env: Env): Promise<Response> {
   let notified = false;
   try {
     if (env.ADMIN_WEBHOOK_URL || (env.RESEND_API_KEY && env.ADMIN_EMAIL)) {
-      await notifyAdmin(env, data, id, createdAt);
-      notified = true;
+      notified = await notifyAdmin(env, data, id, createdAt);
     }
   } catch (err) {
     console.error("Admin notification failed", err);

@@ -84,13 +84,6 @@ export default function ContactPage() {
                     <ArrowUpRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
 
-                  <div className="border border-line bg-white p-6">
-                    <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Avant mise en ligne</p>
-                    <p className="mt-3 text-sm leading-[1.75] text-muted">
-                      L’e-mail et le numéro WhatsApp sont des valeurs configurables. Renseignez vos coordonnées
-                      réelles dans <span className="font-medium text-ink">src/config/site.ts</span>.
-                    </p>
-                  </div>
 
                   <div className="border border-line p-6">
                     <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Bon à savoir</p>

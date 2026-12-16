@@ -336,9 +336,7 @@ export function ContactSection() {
                 </span>
               </a>
 
-              <p className="pt-2 text-xs leading-relaxed text-white/35">
-                Coordonnées à renseigner dans <span className="text-white/55">src/config/site.ts</span> avant la mise en production.
-              </p>
+
             </Reveal>
           </div>
 

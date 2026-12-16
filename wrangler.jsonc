@@ -1,14 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Worker « assets only » : aucune logique serveur, le site est un export
-  // statique Next.js (dossier out/) servi par le CDN Cloudflare.
   "name": "webcost",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
-    // Sert out/404.html (page 404 stylistée) avec le statut HTTP 404.
+    "binding": "ASSETS",
+    // Sert out/404.html (page 404 stylisée) avec le statut HTTP 404.
     "not_found_handling": "404-page",
     // /services -> out/services.html, /services/ -> out/services/index.html
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // L'API /api/* est gérée par le Worker (pas par les assets statiques).
+    "run_worker_first": ["/api/*"]
   }
+  // Base D1 (à activer pour enregistrer les briefs) :
+  // 1. npx wrangler d1 create webcost-briefs
+  // 2. Ajouter ici :
+  // "d1_databases": [{ "binding": "DB", "database_name": "webcost-briefs", "database_id": "<ID_RETOURNÉ>", "migrations_dir": "migrations" }]
+  // 3. npx wrangler d1 migrations apply webcost-briefs --remote
+  // 4. (Optionnel) npx wrangler secret put ADMIN_WEBHOOK_URL  (notification admin)
 }
+
